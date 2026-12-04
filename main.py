@@ -1,8 +1,11 @@
 import tkinter as tk
+from tkinter import messagebox
+import winsound
 
 root = tk.Tk()
 root.title("Timer")
 root.geometry("400x400")
+
 tk.Label(root, text="Ore").pack()
 hours = tk.Entry(root)
 hours.pack()
@@ -25,6 +28,7 @@ running = False
 after_id = None
 
 def update_display():
+    
     h = remaining // 3600
     m = (remaining % 3600) // 60
     s = remaining % 60
@@ -42,6 +46,8 @@ def countdown():
         after_id = root.after(1000, countdown)
     else:
         running = False
+        winsound.MessageBeep()
+        messagebox.showinfo("Timer", "Time expired.")
 
 def start():
     global remaining, running, after_id
@@ -50,12 +56,26 @@ def start():
         return
 
     if remaining == 0:
-        remaining = int(hours.get()) * 3600 + int(minutes.get()) * 60 + int(seconds.get())
+        try:
+            h = int(hours.get())
+            m = int(minutes.get())
+            s = int(seconds.get())
 
-    if remaining > 0:
-        running = True
-        update_display()
-        after_id = root.after(1000, countdown)
+            if h < 0 or m < 0 or s < 0 or m > 59 or s > 59:
+                raise ValueError
+
+            remaining = h * 3600 + m * 60 + s
+
+            if remaining == 0:
+                raise ValueError
+
+        except ValueError:
+            messagebox.showerror("Error", "Enter a valid time!")
+            return
+
+    running = True
+    update_display()
+    after_id = root.after(1000, countdown)
 
 def pause():
     global running, after_id
@@ -76,4 +96,5 @@ def reset():
 tk.Button(root, text="Start", command=start).pack()
 tk.Button(root, text="Pause", command=pause).pack()
 tk.Button(root, text="Reset", command=reset).pack()
+
 root.mainloop()
